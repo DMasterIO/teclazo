@@ -39,7 +39,7 @@ input { font: inherit; background: #101216; color: inherit; border: 1px solid #3
 .tag { font-size: .7rem; font-style: normal; background: #3b82f6; padding: .1rem .45rem; border-radius: 99px; }
 .tag.me { background: #4b5563; }
 .board { display: grid; gap: .4rem; margin: 1rem 0; }
-.row { display: grid; grid-template-columns: 9rem 1fr 8.5rem; gap: .6rem; align-items: center; }
+.row { display: grid; grid-template-columns: 9rem 1fr 13rem; gap: .6rem; align-items: center; }
 .row.me .who { font-weight: 700; }
 .row .bar { margin: 0; }
 .row .bar div { height: 100%; background: #3b82f6; transition: width .1s linear; }
@@ -49,4 +49,13 @@ input { font: inherit; background: #101216; color: inherit; border: 1px solid #3
 .count { position: absolute; inset: 0; display: grid; place-content: center; font-size: 5rem; font-weight: 800; background: rgba(20,22,26,.8); border-radius: 12px; }
 .count[hidden] { display: none; }
 .result .actions { margin-top: .75rem; }
-@media (max-width: 520px) { .row { grid-template-columns: 6rem 1fr 6rem; } .join { margin-left: 0; } }
+@media (max-width: 600px) {
+  .row { grid-template-columns: 1fr auto; grid-template-areas: "who num" "bar bar"; row-gap: .15rem; margin-bottom: .3rem; }
+  .row .who { grid-area: who; }
+  .row .num { grid-area: num; }
+  .row .bar { grid-area: bar; }
+  .join { margin-left: 0; }
+  .text { font-size: 1.1rem; padding: 1rem; }
+  .hud { gap: .75rem; font-size: .9rem; }
+  .lobby .code { font-size: 2.2rem; }
+}

@@ -316,7 +316,7 @@ function renderBoard(): void {
       return `<div class="row ${player.id === myId ? "me" : ""}">
         <span class="who">${done ? (medals[i] ?? `${i + 1}.`) : player.avatar} ${esc(player.name)}</span>
         <div class="bar"><div style="width:${pct}%"></div></div>
-        <span class="num">${p ? Math.round(p.wpm) : 0} ppm${done ? ` · ${(p.elapsedMs / 1000).toFixed(1)} s` : ""}</span>
+        <span class="num">${p ? Math.round(p.wpm) : 0} ppm · ${p ? Math.round(p.accuracy) : 100}%${done ? ` · ${(p.elapsedMs / 1000).toFixed(1)} s` : ""}</span>
       </div>`;
     })
     .join("");
