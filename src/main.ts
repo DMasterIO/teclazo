@@ -87,6 +87,17 @@ document.addEventListener("click", (e) => {
 });
 applyTheme();
 
+// Isotipo "tecla veloz" (ver brand/). Se pinta siempre sobre fondo oscuro: la barra superior o un cuadro azul noche.
+const MARK_PATHS = `<g transform="translate(4.2 0) skewX(-8)"><g transform="translate(14 4) scale(.8)"><rect x="6" y="10" width="52" height="50" rx="13" fill="#0b5cff"/><rect x="6" y="4" width="52" height="48" rx="13" fill="#ffffff"/><rect x="12" y="9" width="40" height="36" rx="8" fill="#e8edf6"/><rect x="22" y="17" width="20" height="6" rx="2" fill="#112240"/><rect x="29" y="17" width="6" height="20" rx="2" fill="#112240"/></g></g><g stroke="#3b76ff" stroke-width="3.6" stroke-linecap="round"><path d="M5 20H17"/><path d="M2.5 33H15"/><path d="M6 46H16"/></g>`;
+
+function brand(): string {
+  return `<span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true">${MARK_PATHS}</svg><span>Teclazo</span></span>`;
+}
+
+function markTile(): string {
+  return `<div class="mark-tile"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#112240"/><g transform="translate(7 7) scale(.78)">${MARK_PATHS}</g></svg></div>`;
+}
+
 function sign(left: string, right = "", withTheme = true): string {
   return `<div class="sign"><span>${left}</span><div class="sign-actions">${right}${withTheme ? themeButton() : ""}</div></div>`;
 }
@@ -140,10 +151,11 @@ function showHome(error = ""): void {
   const params = new URLSearchParams(location.search);
   const preset = normalizeCode(params.get("sala") ?? "");
   app.innerHTML = `
-    ${sign('<span class="logo">Teclazo</span>', `<div class="langs">${langButtons("data-lang")}</div>`)}
+    ${sign(brand(), `<div class="langs">${langButtons("data-lang")}</div>`)}
     <section class="hero">
       <div class="wrap hero-in">
         <div class="hero-copy">
+          ${markTile()}
           <h1>Carreras de mecanografía en tiempo real</h1>
           <p>Todos escriben el mismo texto. Gana quien llega primero a la última palabra.</p>
         </div>
@@ -275,7 +287,7 @@ function showLobby(): void {
   const r = room;
   const link = `${location.origin}${location.pathname}?sala=${r.code}`;
   app.innerHTML = `
-    ${sign(`Sala <span class="mono code">${esc(r.code)}</span>`, '<button id="copy">Copiar enlace</button><button id="leave">Salir</button>')}
+    ${sign(`${brand()}<span class="room">Sala <span class="mono code">${esc(r.code)}</span></span>`, '<button id="copy">Copiar enlace</button><button id="leave">Salir</button>')}
     <main class="wrap lobby">
       <section class="lobby-players">
         <h2>Jugadores en la sala (${r.players.length})</h2>
@@ -330,7 +342,7 @@ function startRace(m: StartMsg): void {
   const r = room;
   engine = new TypingEngine(m.text);
   app.innerHTML = `
-    ${sign('<span class="logo">Teclazo</span>', `<span class="mono code">${esc(r.code)}</span>`)}
+    ${sign(`${brand()}<span class="room">Sala <span class="mono code">${esc(r.code)}</span></span>`)}
     <main class="wrap game">
       ${hudHtml()}
       <div class="typing-wrap"><div id="typing"></div><div id="count" class="count"></div></div>
@@ -449,7 +461,7 @@ function showSolo(): void {
   lastText = randomText(lang, lastText);
   engine = new TypingEngine(lastText);
   app.innerHTML = `
-    ${sign('<span class="logo">Teclazo</span>', `<div class="langs">${langButtons("data-lang")}</div><button id="back">Inicio</button>`)}
+    ${sign(brand(), `<div class="langs">${langButtons("data-lang")}</div><button id="back">Inicio</button>`)}
     <main class="wrap game">
       ${hudHtml()}
       <div id="typing"></div>
