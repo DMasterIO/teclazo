@@ -2,6 +2,8 @@
 
 Carrera de mecanografía online: crea una sala con código, tus amigos se unen, el host inicia la partida y gana quien termine el texto en menos tiempo.
 
+Ver el [roadmap](ROADMAP.md) para lo que viene.
+
 ## Desarrollo
 
 ```bash
