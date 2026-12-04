@@ -1,6 +1,7 @@
 import "./style.css";
 import { TypingEngine, type Stats } from "./engine";
-import { Room, AVATARS, makeCode, normalizeCode, type Player, type Progress, type StartMsg } from "./net";
+import { AVATARS, makeCode, normalizeCode, type Player, type Progress, type StartMsg } from "./common";
+import type { Room } from "./net";
 import { LANG_LABEL, randomText, type Lang } from "./texts";
 import { esc, hudHtml, mountTyping, paintHud, type TypingHandle } from "./typing-ui";
 
@@ -236,6 +237,9 @@ function showHome(error = ""): void {
   });
 }
 
+// Supabase pesa ~55 KiB: se descarga solo al entrar a una sala.
+const loadNet = () => import("./net");
+
 async function enterRoom(code: string | null, errorEl: HTMLElement): Promise<void> {
   errorEl.textContent = "Conectando…";
   document.querySelectorAll<HTMLButtonElement>(".home button").forEach((b) => (b.disabled = true));
@@ -243,7 +247,7 @@ async function enterRoom(code: string | null, errorEl: HTMLElement): Promise<voi
   try {
     let r: Room | null = null;
     if (code) {
-      r = await Room.join(code, me());
+      r = await (await loadNet()).Room.join(code, me());
       if (r.players.length < 2) {
         r.leave();
         throw new Error("No existe una sala con ese código.");
@@ -251,7 +255,7 @@ async function enterRoom(code: string | null, errorEl: HTMLElement): Promise<voi
     } else {
       // Crear: busca un código que nadie esté usando.
       for (let i = 0; i < 5 && !r; i++) {
-        const candidate = await Room.join(makeCode(), me());
+        const candidate = await (await loadNet()).Room.join(makeCode(), me());
         if (candidate.players.length === 1) r = candidate;
         else candidate.leave();
       }
