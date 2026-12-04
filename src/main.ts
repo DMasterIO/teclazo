@@ -45,8 +45,50 @@ function badge(p: Player, i: number): string {
   return `<span class="bd" style="background:${lineColor(i)}" aria-hidden="true">${p.avatar}</span>`;
 }
 
-function sign(left: string, right = ""): string {
-  return `<div class="sign"><span>${left}</span><div class="sign-actions">${right}</div></div>`;
+type Theme = "auto" | "light" | "dark";
+const THEMES: Theme[] = ["auto", "light", "dark"];
+const THEME_LABEL: Record<Theme, string> = { auto: "automático", light: "claro", dark: "oscuro" };
+const THEME_ICON: Record<Theme, string> = {
+  auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  light:
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  dark: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+};
+let theme: Theme = (localStorage.getItem("teclazo-theme") as Theme) || "auto";
+if (!THEMES.includes(theme)) theme = "auto";
+
+function applyTheme(): void {
+  if (theme === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.dataset.theme = theme;
+  localStorage.setItem("teclazo-theme", theme);
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((b) => {
+    b.innerHTML = themeIcon();
+    b.title = themeTitle();
+    b.setAttribute("aria-label", themeTitle());
+  });
+}
+
+function themeIcon(): string {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${THEME_ICON[theme]}</svg>`;
+}
+
+function themeTitle(): string {
+  return `Tema ${THEME_LABEL[theme]}. Toca para cambiar.`;
+}
+
+function themeButton(): string {
+  return `<button type="button" class="theme-btn" data-theme-toggle title="${themeTitle()}" aria-label="${themeTitle()}">${themeIcon()}</button>`;
+}
+
+document.addEventListener("click", (e) => {
+  if (!(e.target as HTMLElement).closest("[data-theme-toggle]")) return;
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  applyTheme();
+});
+applyTheme();
+
+function sign(left: string, right = "", withTheme = true): string {
+  return `<div class="sign"><span>${left}</span><div class="sign-actions">${right}${withTheme ? themeButton() : ""}</div></div>`;
 }
 
 function demoLines(): string {
@@ -383,7 +425,7 @@ function renderBoard(): void {
       })
       .join("");
     banner.hidden = false;
-    banner.innerHTML = `${sign(allDone ? "Resultados" : `Terminaste en el puesto ${pos}`, allDone ? `Quedaste en el puesto ${pos}` : "Esperando al resto…")}
+    banner.innerHTML = `${sign(allDone ? "Resultados" : `Terminaste en el puesto ${pos}`, allDone ? `Quedaste en el puesto ${pos}` : "Esperando al resto…", false)}
       <div class="result-body">
         <table><thead><tr><th>#</th><th>Jugador</th><th class="n">ppm</th><th class="n">prec.</th><th class="n">errores</th><th class="n">tiempo</th></tr></thead><tbody>${table}</tbody></table>
         <div class="actions">${
