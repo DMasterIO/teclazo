@@ -11,7 +11,9 @@
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="canonical" href="https://dmasterio.github.io/teclazo/" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://dmasterio.github.io/teclazo/" />
     <meta property="og:title" content="Teclazo" />
     <meta property="og:description" content="Carreras de mecanografía en tiempo real con tus amigos. Llega primero." />
     <meta property="og:image" content="https://dmasterio.github.io/teclazo/og-image.png" />
@@ -19,7 +21,9 @@
     <script>try{var t=localStorage.getItem("teclazo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap" />
+    <!-- Fuentes sin bloquear el primer render -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap" /></noscript>
   </head>
   <body>
     <div id="app"></div>
