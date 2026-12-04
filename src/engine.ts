@@ -44,6 +44,11 @@ export class TypingEngine {
     return false;
   }
 
+  /** Arranca el cronómetro sin esperar la primera tecla (cuenta regresiva). */
+  start(): void {
+    if (this.startedAt === null) this.startedAt = this.now();
+  }
+
   get started(): boolean {
     return this.startedAt !== null;
   }
