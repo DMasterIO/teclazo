@@ -7,10 +7,10 @@ export function esc(s: string): string {
 export function hudHtml(): string {
   return `
     <div class="hud">
-      <span><b id="wpm">0</b> ppm</span>
-      <span><b id="acc">100</b>% precisión</span>
-      <span><b id="err">0</b> errores</span>
-      <span><b id="time">0.0</b> s</span>
+      <div><b id="wpm">0</b><span>palabras por minuto</span></div>
+      <div><b><span id="acc">100</span>%</b><span>precisión</span></div>
+      <div><b id="err">0</b><span>errores</span></div>
+      <div><b><span id="time">0.0</span> s</b><span>tiempo</span></div>
     </div>
     <div class="bar"><div id="progress"></div></div>`;
 }

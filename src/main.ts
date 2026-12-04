@@ -35,6 +35,35 @@ function langButtons(attr: string): string {
     .join("");
 }
 
+const LINE_COLORS = ["#e8590c", "#0a8a50", "#0b5cff", "#7b3fe4", "#d62839", "#0e7490", "#a16207", "#be185d"];
+
+function lineColor(i: number): string {
+  return LINE_COLORS[((i % LINE_COLORS.length) + LINE_COLORS.length) % LINE_COLORS.length];
+}
+
+function badge(p: Player, i: number): string {
+  return `<span class="bd" style="background:${lineColor(i)}" aria-hidden="true">${p.avatar}</span>`;
+}
+
+function sign(left: string, right = ""): string {
+  return `<div class="sign"><span>${left}</span><div class="sign-actions">${right}</div></div>`;
+}
+
+function demoLines(): string {
+  const rows: [string, string, number][] = [
+    ["C", "#e8590c", 10],
+    ["M", "#0a8a50", 8.6],
+    ["D", "#0b5cff", 11.5],
+    ["L", "#7b3fe4", 13],
+  ];
+  return rows
+    .map(
+      ([l, c, d]) =>
+        `<div class="rl"><span class="bd" style="background:${c}">${l}</span><div class="ln" style="background:${c}"><i style="border-color:${c}"></i><i style="border-color:${c}"></i><i style="border-color:${c}"></i><div class="tr" style="background:${c};animation-duration:${d}s">${l}</div></div><span class="flag"></span></div>`,
+    )
+    .join("");
+}
+
 function setLang(l: Lang): void {
   lang = l;
   localStorage.setItem("teclazo-lang", l);
@@ -69,21 +98,39 @@ function showHome(error = ""): void {
   const params = new URLSearchParams(location.search);
   const preset = normalizeCode(params.get("sala") ?? "");
   app.innerHTML = `
-    <main class="game">
-      <header><h1>Teclazo</h1><div class="langs">${langButtons("data-lang")}</div></header>
-      <section class="card profile">
-        <button id="avatar" class="avatar" title="Cambiar avatar">${avatar}</button>
-        <input id="name" maxlength="16" placeholder="Tu nombre" value="${esc(name)}" />
-      </section>
-      <section class="card actions">
-        <button id="solo" class="primary">Jugar solo</button>
-        <button id="create">Crear sala</button>
-        <div class="join">
-          <input id="code" maxlength="5" placeholder="CÓDIGO" value="${preset}" />
-          <button id="join">Unirse</button>
+    ${sign('<span class="logo">Teclazo</span>', `<div class="langs">${langButtons("data-lang")}</div>`)}
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <h1>Carreras de mecanografía en tiempo real</h1>
+          <p>Todos escriben el mismo texto. Gana quien llega primero a la última palabra.</p>
         </div>
-      </section>
-      <p class="error" id="error">${esc(error)}</p>
+        <div class="race-demo" aria-hidden="true">
+          ${demoLines()}
+          <div class="tx">El zorro marrón salta sobre el perro perezoso<span>El zorro marrón salta sobre el perro perezoso</span></div>
+        </div>
+      </div>
+    </section>
+    <main class="wrap home">
+      <div class="who-row">
+        <button id="avatar" class="bd big" title="Cambiar avatar" aria-label="Cambiar avatar">${avatar}</button>
+        <div class="field"><label for="name">Tu nombre</label><input id="name" maxlength="16" placeholder="Tu nombre" value="${esc(name)}" /></div>
+      </div>
+      <div class="paths">
+        <section class="pn">
+          <h2>Crear una sala</h2>
+          <p>Eres el host: eliges el idioma y das la salida cuando todos estén.</p>
+          <button id="create" class="bt bo">Crear sala</button>
+        </section>
+        <section class="pn">
+          <h2>Unirme con código</h2>
+          <p>Pídele a tu host el código de 5 caracteres.</p>
+          <input id="code" class="code-input" maxlength="5" placeholder="K7P2X" autocomplete="off" aria-label="Código de la sala" value="${preset}" />
+          <button id="join" class="bt bw">Unirme</button>
+        </section>
+      </div>
+      <p class="solo">¿Quieres calentar antes? <button id="solo" class="lk">Jugar solo</button></p>
+      <p class="error" id="error" role="alert">${esc(error)}</p>
     </main>`;
 
   const nameInput = document.querySelector<HTMLInputElement>("#name")!;
@@ -137,7 +184,7 @@ function showHome(error = ""): void {
 
 async function enterRoom(code: string | null, errorEl: HTMLElement): Promise<void> {
   errorEl.textContent = "Conectando…";
-  document.querySelectorAll<HTMLButtonElement>(".actions button").forEach((b) => (b.disabled = true));
+  document.querySelectorAll<HTMLButtonElement>(".home button").forEach((b) => (b.disabled = true));
   const me = (): Player => ({ id: myId, name, avatar, joinedAt: Date.now() });
   try {
     let r: Room | null = null;
@@ -186,28 +233,26 @@ function showLobby(): void {
   const r = room;
   const link = `${location.origin}${location.pathname}?sala=${r.code}`;
   app.innerHTML = `
-    <main class="game">
-      <header><h1>Teclazo</h1><button id="leave">Salir</button></header>
-      <section class="card lobby">
-        <p class="muted">Código de sala</p>
-        <div class="code">${esc(r.code)}</div>
-        <button id="copy">Copiar enlace</button>
-      </section>
-      <section class="card">
-        <h2>Jugadores (${r.players.length})</h2>
+    ${sign(`Sala <span class="mono code">${esc(r.code)}</span>`, '<button id="copy">Copiar enlace</button><button id="leave">Salir</button>')}
+    <main class="wrap lobby">
+      <section class="lobby-players">
+        <h2>Jugadores en la sala (${r.players.length})</h2>
         <ul class="players">${r.players
           .map(
-            (p) =>
-              `<li>${p.avatar} <span>${esc(p.name)}</span>${p.id === r.hostId ? ' <em class="tag">host</em>' : ""}${p.id === myId ? ' <em class="tag me">tú</em>' : ""}</li>`,
+            (p, i) =>
+              `<li>${badge(p, i)}<span>${esc(p.name)}</span>${p.id === r.hostId ? '<em class="tag">host</em>' : ""}${p.id === myId ? '<em class="tag me">tú</em>' : ""}</li>`,
           )
           .join("")}</ul>
       </section>
-      ${
-        r.isHost
-          ? `<section class="card actions"><div class="langs">${langButtons("data-lang")}</div>
-             <button id="start" class="primary">Iniciar partida</button></section>`
-          : `<p class="muted">Esperando a que el host inicie la partida…</p>`
-      }
+      <section class="lobby-side">
+        ${
+          r.isHost
+            ? `<h2>Idioma del texto</h2><div class="langs light">${langButtons("data-lang")}</div>
+               <p>Todos reciben el mismo texto. Inicia cuando estén todos.</p>
+               <button id="start" class="bt bo">Iniciar partida</button>`
+            : `<h2>Esperando al host</h2><p>La partida empieza cuando el host la inicie. Todos reciben el mismo texto.</p>`
+        }
+      </section>
     </main>`;
   document.querySelector("#leave")!.addEventListener("click", () => {
     history.replaceState(null, "", location.pathname);
@@ -243,11 +288,11 @@ function startRace(m: StartMsg): void {
   const r = room;
   engine = new TypingEngine(m.text);
   app.innerHTML = `
-    <main class="game">
-      <header><h1>Teclazo</h1></header>
+    ${sign('<span class="logo">Teclazo</span>', `<span class="mono code">${esc(r.code)}</span>`)}
+    <main class="wrap game">
       ${hudHtml()}
-      <div id="board" class="board"></div>
       <div class="typing-wrap"><div id="typing"></div><div id="count" class="count"></div></div>
+      <div id="board" class="board"></div>
       <div id="banner" class="result" hidden></div>
     </main>`;
   let lastPos = -1;
@@ -308,14 +353,17 @@ function renderBoard(): void {
   const board = document.getElementById("board");
   if (!board || !room) return;
   const rows = ranking();
-  const medals = ["🥇", "🥈", "🥉"];
+  const order = new Map(room.players.map((p, i) => [p.id, i]));
   board.innerHTML = rows
     .map(({ player, p }, i) => {
       const pct = p && p.total ? (p.pos / p.total) * 100 : 0;
       const done = p?.finished;
+      const col = lineColor(order.get(player.id) ?? i);
+      const left = 2 + pct * 0.95;
       return `<div class="row ${player.id === myId ? "me" : ""}">
-        <span class="who">${done ? (medals[i] ?? `${i + 1}.`) : player.avatar} ${esc(player.name)}</span>
-        <div class="bar"><div style="width:${pct}%"></div></div>
+        ${badge(player, order.get(player.id) ?? i)}
+        <span class="who">${done ? `${i + 1}º ` : ""}${esc(player.name)}</span>
+        <div class="ln" style="background:${col}"><i style="border-color:${col}"></i><i style="border-color:${col}"></i><i style="border-color:${col}"></i><div class="tr" style="left:${left}%;background:${col}">${p ? Math.round(p.wpm) : 0}</div></div>
         <span class="num">${p ? Math.round(p.wpm) : 0} ppm · ${p ? Math.round(p.accuracy) : 100}%${done ? ` · ${(p.elapsedMs / 1000).toFixed(1)} s` : ""}</span>
       </div>`;
     })
@@ -326,12 +374,24 @@ function renderBoard(): void {
   if (banner && mine?.finished) {
     const allDone = rows.length > 0 && rows.every((x) => x.p?.finished);
     const pos = rows.findIndex((x) => x.player.id === myId) + 1;
+    const table = rows
+      .map(({ player, p }, i) => {
+        const done = p?.finished;
+        return `<tr class="${done && i === 0 ? "win" : ""}"><td>${i + 1}</td><td>${esc(player.name)}</td>
+          <td class="n">${p ? Math.round(p.wpm) : "—"}</td><td class="n">${p ? Math.round(p.accuracy) + "%" : "—"}</td>
+          <td class="n">${p ? p.errors : "—"}</td><td class="n">${done ? (p.elapsedMs / 1000).toFixed(1) + " s" : "—"}</td></tr>`;
+      })
+      .join("");
     banner.hidden = false;
-    banner.innerHTML = `${allDone ? "Resultados finales" : "¡Terminaste!"} Quedaste <b>#${pos}</b> · <b>${Math.round(mine.wpm)}</b> ppm · <b>${Math.round(mine.accuracy)}%</b> de precisión · <b>${mine.errors}</b> errores${
-      allDone ? "" : " · esperando al resto…"
-    }<div class="actions">${
-      room.isHost ? '<button id="again" class="primary">Volver a la sala</button>' : "<span class=\"muted\">El host puede iniciar otra partida.</span>"
-    } <button id="exit">Salir</button></div>`;
+    banner.innerHTML = `${sign(allDone ? "Resultados" : `Terminaste en el puesto ${pos}`, allDone ? `Quedaste en el puesto ${pos}` : "Esperando al resto…")}
+      <div class="result-body">
+        <table><thead><tr><th>#</th><th>Jugador</th><th class="n">ppm</th><th class="n">prec.</th><th class="n">errores</th><th class="n">tiempo</th></tr></thead><tbody>${table}</tbody></table>
+        <div class="actions">${
+          room.isHost
+            ? '<button id="again" class="bt bo">Jugar otra vez</button>'
+            : '<span class="muted">El host puede iniciar otra partida.</span>'
+        } <button id="exit" class="bt bw">Salir de la sala</button></div>
+      </div>`;
     document.getElementById("again")?.addEventListener("click", () => room?.reset());
     document.getElementById("exit")?.addEventListener("click", () => {
       history.replaceState(null, "", location.pathname);
@@ -347,13 +407,13 @@ function showSolo(): void {
   lastText = randomText(lang, lastText);
   engine = new TypingEngine(lastText);
   app.innerHTML = `
-    <main class="game">
-      <header><h1>Teclazo</h1><div class="langs">${langButtons("data-lang")} <button id="back">Inicio</button></div></header>
+    ${sign('<span class="logo">Teclazo</span>', `<div class="langs">${langButtons("data-lang")}</div><button id="back">Inicio</button>`)}
+    <main class="wrap game">
       ${hudHtml()}
       <div id="typing"></div>
       <p class="hint" id="hint">Haz clic en el texto y empieza a escribir. El cronómetro arranca con la primera tecla.</p>
-      <div id="result" class="result" hidden></div>
-      <button id="restart" class="primary">Nuevo texto</button>
+      <div id="result" class="solo-result" hidden></div>
+      <div class="primary-row"><button id="restart" class="bt bo">Nuevo texto</button></div>
     </main>`;
   typing = mountTyping(
     document.getElementById("typing")!,
@@ -363,7 +423,7 @@ function showSolo(): void {
       onFinish: (s) => {
         const r = document.getElementById("result")!;
         r.hidden = false;
-        r.innerHTML = `¡Listo! <b>${Math.round(s.wpm)}</b> ppm · <b>${Math.round(s.accuracy)}%</b> de precisión · <b>${s.errors}</b> errores · <b>${(s.elapsedMs / 1000).toFixed(1)}</b> s`;
+        r.innerHTML = `Terminaste: <b>${Math.round(s.wpm)}</b> ppm · <b>${Math.round(s.accuracy)}%</b> de precisión · <b>${s.errors}</b> errores · <b>${(s.elapsedMs / 1000).toFixed(1)}</b> s`;
         document.getElementById("hint")!.hidden = true;
       },
     },
